@@ -948,21 +948,23 @@ header.scrolled{box-shadow:0 8px 26px -14px rgba(21,39,32,.18)}
   function observeReveals(){
     document.querySelectorAll(".page.on .rv:not(.in)").forEach(function(el){
       var r = el.getBoundingClientRect();
-      // anything already in or near the viewport is revealed immediately so content
-      // is never left invisible if the observer is slow to fire; the rest animate on scroll
+      // anything already in or near the viewport is shown INSTANTLY (no fade) so a page
+      // switch never flashes faint content; only below-fold elements animate on scroll
       if (r.top < (window.innerHeight || 800) * 1.05 && r.bottom > 0){
+        el.style.transition = "none";
         el.classList.add("in");
+        requestAnimationFrame(function(){ el.style.transition = ""; });
       } else {
         io.observe(el);
       }
     });
-    // safety net: never leave visible content stuck hidden
+    // safety net: never leave any visible content stuck hidden
     setTimeout(function(){
       document.querySelectorAll(".page.on .rv:not(.in)").forEach(function(el){
         var r = el.getBoundingClientRect();
         if (r.top < (window.innerHeight || 800) && r.bottom > 0){ el.classList.add("in"); io.unobserve(el); }
       });
-    }, 500);
+    }, 300);
   }
 
   /* ---------- header shrink on scroll ---------- */
