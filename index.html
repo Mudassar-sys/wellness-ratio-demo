@@ -941,12 +941,28 @@ header.scrolled{box-shadow:0 8px 26px -14px rgba(21,39,32,.18)}
     showPage(href.replace("#/",""));
   });
 
-  /* ---------- reveal on scroll ---------- */
+  /* ---------- reveal on scroll (with in-viewport safety) ---------- */
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, {threshold:.12});
+  }, {threshold:.08});
   function observeReveals(){
-    document.querySelectorAll(".page.on .rv:not(.in)").forEach(function(el){ io.observe(el); });
+    document.querySelectorAll(".page.on .rv:not(.in)").forEach(function(el){
+      var r = el.getBoundingClientRect();
+      // anything already in or near the viewport is revealed immediately so content
+      // is never left invisible if the observer is slow to fire; the rest animate on scroll
+      if (r.top < (window.innerHeight || 800) * 1.05 && r.bottom > 0){
+        el.classList.add("in");
+      } else {
+        io.observe(el);
+      }
+    });
+    // safety net: never leave visible content stuck hidden
+    setTimeout(function(){
+      document.querySelectorAll(".page.on .rv:not(.in)").forEach(function(el){
+        var r = el.getBoundingClientRect();
+        if (r.top < (window.innerHeight || 800) && r.bottom > 0){ el.classList.add("in"); io.unobserve(el); }
+      });
+    }, 500);
   }
 
   /* ---------- header shrink on scroll ---------- */
