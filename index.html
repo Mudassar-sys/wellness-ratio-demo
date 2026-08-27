@@ -922,7 +922,8 @@ header.scrolled{box-shadow:0 8px 26px -14px rgba(21,39,32,.18)}
     document.getElementById("mobileMenu").classList.remove("open");
     document.getElementById("burger").setAttribute("aria-expanded","false");
     window.scrollTo({top:0, behavior:"instant" in window ? "instant" : "auto"});
-    requestAnimationFrame(observeReveals);
+    observeReveals();                    // synchronous: in-view content shows instantly, no rAF dependency
+    requestAnimationFrame(observeReveals); // catch anything that laid out a frame later
     if (h === "home") heroStart();
     if (h === "example" || h === "newsletter") repaintAll();
   }
